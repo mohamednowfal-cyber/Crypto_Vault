@@ -11,8 +11,8 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
   const [isChainMenuOpen, setIsChainMenuOpen] = useState(false);
 
   const chains = [
-    { id: 'ethereum', name: 'Ethereum', icon: '⟠', color: 'blue' },
-    { id: 'polygon', name: 'Polygon', icon: '⬢', color: 'purple' },
+    { id: 'ethereum', name: 'Ethereum', icon: 'Ξ', color: 'blue' },
+    { id: 'polygon', name: 'Polygon', icon: '∞', color: 'purple' },
     { id: 'bsc', name: 'BSC', icon: '🟡', color: 'yellow' },
     { id: 'solana', name: 'Solana', icon: '◎', color: 'green' },
     { id: 'arbitrum', name: 'Arbitrum', icon: '🔵', color: 'blue' },
@@ -39,7 +39,7 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
           {/* Subtle background element */}
           <div className="absolute inset-0 overflow-hidden rounded-[2.5rem] pointer-events-none">
             <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-               <Database className="w-32 h-32" />
+              <Database className="w-32 h-32" />
             </div>
           </div>
 
@@ -48,20 +48,20 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
             <div className="lg:col-span-1 z-50 relative">
               <label className="block text-sm font-semibold text-slate-400 mb-2 px-1">Blockchain</label>
               <div className="relative z-50">
-                <button 
+                <button
                   onClick={() => setIsChainMenuOpen(!isChainMenuOpen)}
                   className="w-full flex items-center justify-between bg-white/5 border border-white/10 rounded-2xl px-4 py-4 hover:bg-white/10 transition-all group"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">{chains.find(c => c.id === selectedChain).icon}</span>
-                    <span className="font-bold">{chains.find(c => c.id === selectedChain).name}</span>
+                    <span className="text-xl">{chains.find(c => c.id === selectedChain)?.icon}</span>
+                    <span className="font-bold">{chains.find(c => c.id === selectedChain)?.name}</span>
                   </div>
                   <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isChainMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 <AnimatePresence>
                   {isChainMenuOpen && (
-                    <Motion.div 
+                    <Motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
@@ -96,15 +96,15 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5 group-focus-within:text-blue-500 transition-colors" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Enter ETH Address (0x...)"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 focus:outline-none transition-all placeholder:text-slate-600 font-mono text-sm"
                   />
                 </div>
-                <button 
+                <button
                   onClick={() => onAnalyze()}
                   disabled={analyzing}
                   className="bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 px-8 py-4 rounded-2xl font-bold transition-all shadow-xl shadow-blue-500/20 text-white min-w-[200px] flex items-center justify-center gap-2 group"
@@ -123,7 +123,7 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
                 </button>
               </div>
               {error && (
-                <Motion.p 
+                <Motion.p
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   className="mt-3 text-red-400 text-xs flex items-center gap-2 font-medium"
@@ -135,8 +135,8 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
           </div>
 
           <div className="mt-6 flex items-center gap-2 text-[11px] text-slate-500 font-medium bg-white/5 w-fit px-3 py-1.5 rounded-full border border-white/5">
-             <Info className="w-3 h-3" />
-             Only read-only access. We never ask for your private keys.
+            <Info className="w-3 h-3" />
+            Only read-only access. We never ask for your private keys.
           </div>
         </div>
       </section>
@@ -144,7 +144,7 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
       {/* Results Section */}
       <AnimatePresence mode="wait">
         {results ? (
-          <Motion.div 
+          <Motion.div
             key="results"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -154,7 +154,7 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
             <DashboardResults results={results} address={address} />
           </Motion.div>
         ) : !analyzing && (
-          <Motion.div 
+          <Motion.div
             key="placeholder"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -179,16 +179,16 @@ const WalletAnalyzer = ({ address, setAddress, onAnalyze, analyzing, results, er
                   <Shield className="w-4 h-4 text-blue-500" />
                   Example Reputation Analysis
                 </h3>
-                <WalletReputationCard 
+                <WalletReputationCard
                   walletData={{
                     walletAgeDays: 450,
                     metrics: { totalTransactions: 852 },
                     riskAnalysis: {
-                        suspiciousInteractions: 'Low',
-                        transactionAbnormality: 'Low',
-                        isFlaggedForFraud: false
+                      suspiciousInteractions: 'Low',
+                      transactionAbnormality: 'Low',
+                      isFlaggedForFraud: false
                     }
-                  }} 
+                  }}
                 />
               </div>
 

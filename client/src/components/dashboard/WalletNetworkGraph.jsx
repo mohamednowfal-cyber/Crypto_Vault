@@ -5,32 +5,45 @@ import { X, Shield, Activity, Maximize2, Minimize2, Info } from 'lucide-react';
 
 const Motion = motion;
 
-const WalletNetworkGraph = () => {
+const WalletNetworkGraph = ({ graphData: rawGraph }) => {
   const [selectedNode, setSelectedNode] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Mock Graph Data
-  const graphData = {
-    nodes: [
-      { id: 'Target Wallet', group: 'target', risk: 'Low', val: 20, address: '0x71C...493', balance: '124.5 ETH' },
-      { id: 'Binance Hot Wallet', group: 'exchange', risk: 'Low', val: 15, address: '0x3f5...f1a', balance: '45,000 ETH' },
-      { id: 'Uniswap V3 Pool', group: 'dex', risk: 'Low', val: 12, address: '0x8ad...81c', balance: '12M USDC' },
-      { id: 'Suspicious Mixer 1', group: 'high-risk', risk: 'High', val: 10, address: '0xf8c...e21', balance: '1.2 ETH' },
-      { id: 'Sanctioned Entity A', group: 'high-risk', risk: 'High', val: 14, address: '0x483...d3c', balance: '0.0 ETH' },
-      { id: 'Unknown Whale', group: 'whale', risk: 'Medium', val: 18, address: '0xde0...860', balance: '8,420 ETH' },
-      { id: 'DEX Aggregator', group: 'dex', risk: 'Low', val: 8, address: '0x111...111', balance: '5.4 ETH' },
-      { id: 'Lending Protocol', group: 'defi', risk: 'Low', val: 10, address: '0x7d2...f3e', balance: '150k LINK' },
-    ],
-    links: [
-      { source: 'Target Wallet', target: 'Binance Hot Wallet', value: 5, label: 'Outbound Transfer' },
-      { source: 'Target Wallet', target: 'Uniswap V3 Pool', value: 3, label: 'Swap' },
-      { source: 'Suspicious Mixer 1', target: 'Target Wallet', value: 8, label: 'Inbound Mix' },
-      { source: 'Unknown Whale', target: 'Sanctioned Entity A', value: 2, label: 'Indirect Connection' },
-      { source: 'Target Wallet', target: 'Unknown Whale', value: 4, label: 'OTC Trade' },
-      { source: 'Uniswap V3 Pool', target: 'DEX Aggregator', value: 2, label: 'Routing' },
-      { source: 'Target Wallet', target: 'Lending Protocol', value: 6, label: 'Deposit' },
-    ]
-  };
+  // Dynamic Graph mapping from PostgreSQL engine
+  const graphData = React.useMemo(() => {
+    if (!rawGraph || !rawGraph.nodes || !rawGraph.edges) {
+      return {
+        nodes: [
+          { id: 'Target Wallet', group: 'target', risk: 'Low', val: 20, address: '0x71C...493', balance: '124.5 ETH' },
+          { id: 'Binance Hot Wallet', group: 'exchange', risk: 'Low', val: 15, address: '0x3f5...f1a', balance: '45,000 ETH' },
+          { id: 'Suspicious Mixer 1', group: 'high-risk', risk: 'High', val: 10, address: '0xf8c...e21', balance: '1.2 ETH' },
+        ],
+        links: [
+          { source: 'Target Wallet', target: 'Binance Hot Wallet', value: 5, label: 'Outbound' },
+          { source: 'Suspicious Mixer 1', target: 'Target Wallet', value: 8, label: 'Mixer' },
+        ]
+      };
+    }
+
+    const suspiciousSet = new Set(rawGraph.suspiciousNodes || []);
+
+    return {
+      nodes: rawGraph.nodes.map(n => ({
+        id: n.id,
+        group: suspiciousSet.has(n.id) ? 'high-risk' : 'target',
+        risk: suspiciousSet.has(n.id) ? 'High' : 'Low',
+        val: suspiciousSet.has(n.id) ? 14 : 10,
+        address: n.id,
+        balance: 'PostgreSQL DB Trace'
+      })),
+      links: rawGraph.edges.map(e => ({
+        source: e.source,
+        target: e.target,
+        value: 5,
+        label: 'Flow'
+      }))
+    };
+  }, [rawGraph]);
 
   const getRiskColor = (risk) => {
     switch (risk) {
@@ -49,13 +62,13 @@ const WalletNetworkGraph = () => {
     <div className={`relative ${isFullscreen ? 'fixed inset-0 z-[100] bg-slate-950 p-10' : 'h-[600px] w-full'}`}>
       <div className="absolute top-6 left-6 z-10 flex gap-4">
         <div className="glass px-4 py-2 rounded-xl border border-white/10 flex items-center gap-2">
-           <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-           <span className="text-[10px] font-black text-white uppercase tracking-widest">Live Flow Engine Active</span>
+          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+          <span className="text-[10px] font-black text-white uppercase tracking-widest">Live Flow Engine Active</span>
         </div>
       </div>
 
       <div className="absolute top-6 right-6 z-10 flex gap-3">
-        <button 
+        <button
           onClick={() => setIsFullscreen(!isFullscreen)}
           className="p-3 glass hover:bg-white/10 rounded-xl transition-all border border-white/10 text-white"
         >
@@ -135,7 +148,7 @@ const WalletNetworkGraph = () => {
             className="absolute top-10 right-10 w-80 glass-morphism border border-white/10 rounded-[2rem] p-8 z-20 shadow-3xl bg-slate-950/90 overflow-hidden"
           >
             <div className="absolute top-0 right-0 p-4">
-              <button 
+              <button
                 onClick={() => setSelectedNode(null)}
                 className="p-2 hover:bg-white/5 rounded-xl text-slate-500"
               >
@@ -155,7 +168,7 @@ const WalletNetworkGraph = () => {
               <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Risk Rating</p>
                 <div className={`text-sm font-black uppercase tracking-tighter ${getRiskColor(selectedNode.risk === 'High' ? 'High' : selectedNode.risk === 'Medium' ? 'Medium' : 'Low')}`}>
-                   {selectedNode.risk} Severity
+                  {selectedNode.risk} Severity
                 </div>
               </div>
 
@@ -170,7 +183,7 @@ const WalletNetworkGraph = () => {
               </div>
 
               <button className="w-full py-4 bg-white text-slate-950 font-black uppercase tracking-[0.2em] text-[10px] rounded-xl hover:bg-blue-50 transition-all active:scale-95 shadow-xl flex items-center justify-center gap-2">
-                 Deep Analysis <Info size={14} />
+                Deep Analysis <Info size={14} />
               </button>
             </div>
           </Motion.div>

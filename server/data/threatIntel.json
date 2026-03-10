@@ -1,0 +1,10 @@
+[
+    {
+        "address": "0x1234567890abcdef1234567890abcdef12345678",
+        "tag": "phishing distributor"
+    },
+    {
+        "address": "0xdeadc0dedeadc0dedeadc0dedeadc0dedeadc0ad",
+        "tag": "exploiter"
+    }
+]

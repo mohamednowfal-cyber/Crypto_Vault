@@ -1,0 +1,57 @@
+=========================================
+   TESTING POSTGRES ML-LIKE ENGINE       
+=========================================
+
+
+--- Running Test: Normal Wallet ---
+Target Wallet : 0xnormal
+Risk Score    : 0
+Risk Level    : SAFE
+
+Analysis Breakdown:
+  -> Graph Risk    : 0
+  -> Behavior Risk : 0
+  -> Pattern Risk  : 0
+  -> Threat Risk   : 0
+  -> Velocity Risk : 0
+
+Detected Anomalies & Threats:
+
+.........................................
+
+--- Running Test: Spam Wallet (Dusting) ---
+Target Wallet : 0xspam
+Risk Score    : 20
+Risk Level    : SAFE
+
+Analysis Breakdown:
+  -> Graph Risk    : 0
+  -> Behavior Risk : 49.5
+  -> Pattern Risk  : 50
+  -> Threat Risk   : 0
+  -> Velocity Risk : 0
+
+Detected Anomalies & Threats:
+  ⚠️ Dusting Attack Detected
+
+.........................................
+
+--- Running Test: Laundering Wallet (Mixer & Structuring) ---
+Target Wallet : 0xlaundering
+Risk Score    : 80
+Risk Level    : HIGH
+
+Analysis Breakdown:
+  -> Graph Risk    : 100
+  -> Behavior Risk : 47.59615384615385
+  -> Pattern Risk  : 50
+  -> Threat Risk   : 100
+  -> Velocity Risk : 100
+
+Detected Anomalies & Threats:
+  ⚠️ Structuring/Smurfing Detected
+  ⚠️ High Transaction Velocity (Burst)
+  🚨 Threat Intel Matches: 0xmixer456
+  🚨 Malicious Graph Nodes: 0xmixer456
+
+.........................................

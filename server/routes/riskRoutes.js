@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const riskController = require('../controllers/riskController');
+const { analyzeWallet } = require('../controllers/riskController');
 
-router.post('/analyze', riskController.analyzeWallet);
+// STEP 9 — API ENDPOINT
+router.post('/wallet/analyze', analyzeWallet);
+
+// Legacy/fallback paths to prevent breakage
+router.post('/risk/analyze', analyzeWallet);
 
 module.exports = router;

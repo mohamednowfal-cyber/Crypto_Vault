@@ -1,0 +1,25 @@
+--- STARTING 6-LAYER LOGIC ENGINE TESTS ---
+
+Test 1: Normal Safe Wallet
+Risk Level: SAFE | Score: 0
+Warnings: None
+
+
+Test 2: High Risk Multi-Vector Attack
+Final Risk Level: HIGH | Score: 65
+
+--- Layer Breakdown ---
+Layer 1 (Graph Risk): 100 => Caught Blacklisted
+Layer 2 (Behavior Anomaly Score): 60
+Layer 3 (Contextual Score): 90
+Layer 4 (Cross-chain Risk): 40
+Layer 5 (Threat Intel Risk): 50
+Layer 6 (Velocity Risk): 40
+
+Warnings Generated:
+ - Potential structuring/smurfing pattern detected.
+ - Dusting attack pattern detected.
+ - High transaction velocity bursts detected.
+
+
+--- TESTS COMPLETED ---

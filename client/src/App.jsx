@@ -28,20 +28,20 @@ const App = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
 
-  const handleAnalyze = async (manualAddress = null) => {
+  const handleAnalyze = async (manualAddress = null, mode = 'normal') => {
     const targetAddress = typeof manualAddress === 'string' ? manualAddress : address;
     if (!targetAddress) {
       setError('Please provide a valid wallet address first.');
       setActiveTab('analyzer');
       return;
     }
-    
+
     setAddress(targetAddress);
     setActiveTab('analyzer');
     setAnalyzing(true);
     setError(null);
     try {
-      const data = await apiAnalyzeWallet(targetAddress);
+      const data = await apiAnalyzeWallet(targetAddress, mode);
       setResults(data);
       // Automatically switch to dashboard view if analysis succeeds
       // setActiveTab('dashboard'); 
@@ -56,20 +56,20 @@ const App = () => {
     switch (activeTab) {
       case 'home':
         return <LandingPage onStartAnalyze={handleAnalyze} />;
-      
+
       case 'dashboard':
         return (
-          <Dashboard 
-            results={results} 
-            address={address} 
+          <Dashboard
+            results={results}
+            address={address}
           />
         );
 
       case 'analyzer':
         return (
-          <WalletAnalyzer 
-            address={address} 
-            setAddress={setAddress} 
+          <WalletAnalyzer
+            address={address}
+            setAddress={setAddress}
             onAnalyze={handleAnalyze}
             analyzing={analyzing}
             results={results}
@@ -95,33 +95,33 @@ const App = () => {
   const [hideNavbar, setHideNavbar] = useState(false);
 
   return (
-    <Layout 
-      activeTab={activeTab} 
-      onTabChange={setActiveTab} 
+    <Layout
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
       isHidden={hideNavbar || isWalletModalOpen || isChatbotOpen}
       onConnectClick={() => setIsWalletModalOpen(true)}
     >
       <div className={activeTab === 'home' ? '' : 'pt-32'}>
         {activeTab === 'home' ? (
-          <LandingPage 
+          <LandingPage
             onStartAnalyze={(addr) => {
               setAddress(addr);
               setActiveTab('analyzer');
-            }} 
+            }}
             isStatsViewActive={(isActive) => setHideNavbar(isActive)}
           />
         ) : renderContent()}
       </div>
-      <WalletModal 
-        isOpen={isWalletModalOpen} 
-        onClose={() => setIsWalletModalOpen(false)} 
+      <WalletModal
+        isOpen={isWalletModalOpen}
+        onClose={() => setIsWalletModalOpen(false)}
         onConnect={(addr) => {
           setAddress(addr);
           // Auto trigger analysis if they connect
           handleAnalyze(addr);
         }}
       />
-      
+
       {/* Global AI Security Assistant */}
       <CryptoGuardAI onOpenChange={setIsChatbotOpen} />
     </Layout>

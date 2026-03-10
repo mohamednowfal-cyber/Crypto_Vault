@@ -9,12 +9,22 @@ const api = axios.create({
     },
 });
 
-export const analyzeWallet = async (address) => {
+export const analyzeWallet = async (address, mode = 'normal') => {
     try {
-        const response = await api.post('/risk/analyze', { address });
+        const response = await api.post('/wallet/analyze', { walletAddress: address, mode });
         return response.data;
     } catch (error) {
         console.error('API Error:', error.response?.data || error.message);
+        throw error;
+    }
+};
+
+export const chatWithAI = async (message, history) => {
+    try {
+        const response = await api.post('/ai/chat', { message, history });
+        return response.data;
+    } catch (error) {
+        console.error('Chat AI Error:', error.response?.data || error.message);
         throw error;
     }
 };
