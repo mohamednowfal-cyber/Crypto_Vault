@@ -9,25 +9,8 @@ router.post('/chat', async (req, res) => {
         if (!message) {
             return res.status(400).json({ success: false, message: 'Message is required' });
         }
-
-        // Map frontend history to Gemini history format
-        // Gemini expects: { role: "user" | "model", parts: [{ text: "..." }] }
-        const formattedHistory = [];
-        if (history && Array.isArray(history)) {
-            let foundUser = false;
-            history.forEach(msg => {
-                if (msg.type === 'user') {
-                    foundUser = true;
-                }
-
-                if (foundUser && (msg.type === 'user' || msg.type === 'bot')) {
-                    formattedHistory.push({
-                        role: msg.type === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.text }]
-                    });
-                }
-            });
-        }
+        // Logic-based chatbot doesn't strictly need history, but we keep the structure
+        const formattedHistory = history || [];
 
         const responseText = await generateChatResponse(message, formattedHistory);
 
