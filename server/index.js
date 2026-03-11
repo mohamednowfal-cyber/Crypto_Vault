@@ -22,9 +22,11 @@ app.use(morgan('dev'));
 // Register routes
 const riskRoutes = require('./routes/riskRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 app.use('/api', riskRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/auth', authRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

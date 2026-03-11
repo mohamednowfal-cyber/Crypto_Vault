@@ -13,8 +13,10 @@ import Dashboard from './pages/Dashboard';
 import WalletModal from './components/modals/WalletModal';
 import TransactionHistoryAnalyzer from './components/dashboard/TransactionHistoryAnalyzer';
 import CryptoGuardAI from './components/chatbot/CryptoGuardAI';
+import Login from './pages/Login';
 
 const App = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('home');
   const [address, setAddress] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
@@ -22,6 +24,8 @@ const App = () => {
   const [error, setError] = useState(null);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [hideNavbar, setHideNavbar] = useState(false);
 
   // Scroll to top on tab change
   useEffect(() => {
@@ -43,8 +47,6 @@ const App = () => {
     try {
       const data = await apiAnalyzeWallet(targetAddress, mode);
       setResults(data);
-      // Automatically switch to dashboard view if analysis succeeds
-      // setActiveTab('dashboard'); 
     } catch {
       setError('Failed to analyze wallet. Ensure your API keys are configured and the address is valid.');
     } finally {
@@ -92,7 +94,17 @@ const App = () => {
     }
   };
 
-  const [hideNavbar, setHideNavbar] = useState(false);
+  if (!isAuthenticated) {
+    return (
+      <Login
+        onSuccess={(userData) => {
+          setUser(userData);
+          setIsAuthenticated(true);
+          setActiveTab('home');
+        }}
+      />
+    );
+  }
 
   return (
     <Layout
@@ -117,12 +129,9 @@ const App = () => {
         onClose={() => setIsWalletModalOpen(false)}
         onConnect={(addr) => {
           setAddress(addr);
-          // Auto trigger analysis if they connect
           handleAnalyze(addr);
         }}
       />
-
-      {/* Global AI Security Assistant */}
       <CryptoGuardAI onOpenChange={setIsChatbotOpen} />
     </Layout>
   );
